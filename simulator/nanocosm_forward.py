@@ -93,7 +93,67 @@ MARGIN_STOP_REENTRADA = _param_get(
     "margin_stop_reentrada_fracao_inicial")              # 1.0 x initial
 
 
+def _validar_preco(btc_price):
+    """Preco de terceiro so entra finito e positivo.
+
+    Achado hostil 2026-12-18 (copias em /tmp, estado real intacto):
+    NaN, infinito, zero e negativo eram ACEITOS e escritos no estado
+    (NaN/infinitos no JSON; zero quebra a rodada seguinte por divisao).
+    Sem banda de preco inventada: um crash real grande continua
+    aceito dentro de uma ordem de grandeza por passo; salto maior
+    (ver advance) exige confirmacao explicita apos conferir a fonte.
+    """
+    if not isinstance(btc_price, (int, float)) or isinstance(btc_price, bool) \
+            or not math.isfinite(btc_price) or btc_price <= 0:
+        raise ValueError(f"preco BTC invalido (finito e positivo): {btc_price!r}")
+    return btc_price
+
+
+# Teto declarado da carga do estado (2026-12-18, rapidez e qualidade):
+# copias hostis em scratch mostraram estado de 70 MiB ACEITO e reescrito
+# (4,1 s) e 20.000 clientes ACEITOS (1,8 s, custo cresce sem limite), e
+# JSON aninhado 200 mil niveis estourando RecursionError sem tratamento.
+# O estado legitimo tem ~153 KB, 300 clientes fixos e historico que
+# cresce ~6 MB/ano a 48 rodadas/dia; 64 MiB da cerca de uma decada de
+# observacao antes de exigir rotacao do historico -- e rejeitar alto e
+# claro nesse ponto e melhor que degradar em silencio. Clientes: 10x os
+# 300 declarados. Escopo: o caminho principal (advance); scripts de
+# pesquisa que leem o JSON local direto continuam fora deste teto.
+ESTADO_TETO_BYTES = 64 * 1024 * 1024
+ESTADO_TETO_CLIENTES = 3000
+
+
+def _carregar_estado():
+    """Le o estado com custo limitado; rejeita sem escrever.
+
+    Tamanho conferido por stat antes de ler, aninhamento patologico
+    vira ValueError (nao RecursionError), topo tem de ser dict e
+    clients tem de ser lista dentro do teto.
+    """
+    tamanho = STATE.stat().st_size
+    if tamanho > ESTADO_TETO_BYTES:
+        raise ValueError(
+            f"estado acima do teto declarado ({tamanho} > "
+            f"{ESTADO_TETO_BYTES} bytes); rotacione o historico ou "
+            "investigue corrupcao; estado nao lido nem escrito")
+    try:
+        state = json.loads(STATE.read_text())
+    except RecursionError:
+        raise ValueError(
+            "estado com aninhamento patologico; rejeitado sem escrever"
+        ) from None
+    if not isinstance(state, dict):
+        raise ValueError("estado nao e um objeto JSON; rejeitado")
+    clients = state.get("clients")
+    if not isinstance(clients, list) or len(clients) > ESTADO_TETO_CLIENTES:
+        raise ValueError(
+            f"clients invalido ou acima do teto ({ESTADO_TETO_CLIENTES}); "
+            "rejeitado sem escrever")
+    return state
+
+
 def init(btc_price):
+    btc_price = _validar_preco(btc_price)
     clients = make_clients(NANOCOSMO_CLIENTES, seed=NANOCOSMO_SEED_CLIENTES)
     ts = datetime.now(timezone.utc).isoformat()
     state = {"genesis_date": ts,
@@ -132,8 +192,9 @@ def init(btc_price):
     return state
 
 
-def advance(btc_price):
-    state = json.loads(STATE.read_text())
+def advance(btc_price, confirmar_extremo=False):
+    btc_price = _validar_preco(btc_price)
+    state = _carregar_estado()
     # Serie do indice da VOL (rodada hard 2026-12-17 06:32): estado
     # vivo anterior a serie nao tem vol_index. Na rodada de transicao
     # a base 1.0 e declarada no FIM da rodada anterior (round, niv e
@@ -159,6 +220,20 @@ def advance(btc_price):
                     "reconstrucao do passado da VOL, absorcao so e "
                     "mensuravel daqui em diante"}
     r = btc_price / state["last_btc_usd"] - 1
+    if not math.isfinite(r):
+        raise ValueError("retorno BTC nao finito; estado nao escrito")
+    # Guarda contra erro de cotacao/escala (2026-12-18): um passo de
+    # 30 min nao move o BTC uma ordem de grandeza sem que isso seja
+    # noticia verificavel. Fora de [1/10, 10]x o preco anterior,
+    # rejeita sem escrever; um movimento real dessa magnitude entra
+    # com confirmar_extremo=True (CLI: confirmar-extremo) depois de
+    # conferir a fonte -- nunca em silencio, nunca impossivel.
+    razao = btc_price / state["last_btc_usd"]
+    if not confirmar_extremo and not (0.1 <= razao <= 10.0):
+        raise ValueError(
+            f"salto de preco implausivel num passo ({razao:.3g}x); "
+            "confira a cotacao e use confirmar-extremo se real; "
+            "estado nao escrito")
     rng = random.Random(state["rounds"] + NANOCOSMO_SEED_RUIDO_OFFSET)
     # Fee por rodada de 30 min, regua estavel herdada (ver params_v1).
     fee = FEE_ANUAL / DIAS_POR_ANO_FEE / RODADAS_POR_DIA
@@ -360,7 +435,8 @@ def advance(btc_price):
 if __name__ == "__main__":
     import sys
     price = float(sys.argv[2])
-    state = init(price) if sys.argv[1] == "init" else advance(price)
+    state = init(price) if sys.argv[1] == "init" else advance(
+        price, confirmar_extremo="confirmar-extremo" in sys.argv[3:])
     alive = [c for c in state["clients"] if not c["bankrupt"]]
     print(json.dumps({"rounds": state["rounds"], "btc": state["last_btc_usd"],
                       "niv_index": round(state["niv_index"], 4),

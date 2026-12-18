@@ -29,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 MODULOS = ["test_simulator", "test_hard_demo", "test_hard_fixes",
            "test_alarm_panel", "test_params_migration",
            "test_nanocosm_bankruptcy", "test_forward_emulado",
-           "test_vol_series", "test_leitura_forward"]
+           "test_vol_series", "test_leitura_forward",
+           "test_preco_hostil", "test_estado_hostil"]
 MODULOS_UNITTEST = ["test_alarm_option_a"]  # classes unittest.TestCase
 
 
