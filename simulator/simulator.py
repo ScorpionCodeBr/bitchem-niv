@@ -313,7 +313,25 @@ SCENARIOS: dict[str, dict] = {
 }
 
 
+# Teto declarado de caminhos por combinacao (2026-12-18): o uso
+# documentado e 20 (reduzido) ou 200 (completo, varios minutos);
+# 2.000 = 10x o completo, ainda limitado, sem bloquear pesquisa
+# maior em chamadas separadas. Zero/negativo estourava IndexError
+# e contagem absurda rodava sem limite de tempo/memoria.
+CAMINHOS_TETO = 2000
+
+
+def _validar_caminhos(paths) -> int:
+    if isinstance(paths, bool) or not isinstance(paths, int) \
+            or not 1 <= paths <= CAMINHOS_TETO:
+        raise ValueError(
+            f"--paths deve ser inteiro entre 1 e {CAMINHOS_TETO} "
+            f"(documentado: 20 ou 200); recebido {paths!r}")
+    return paths
+
+
 def monte_carlo(variant: str, collateral_ratio: float, scenario: str, paths: int = 200) -> dict:
+    _validar_caminhos(paths)
     rows = []
     for seed in range(1, paths + 1):
         p = Params(
@@ -350,6 +368,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--paths", type=int, default=200)
     args = ap.parse_args()
+    try:
+        _validar_caminhos(args.paths)
+    except ValueError as erro:
+        ap.error(str(erro))
     results = []
     for variant, cr in [("tracking", 4.0), ("tracking", 6.0), ("reflexive", 4.0), ("fixed", 4.0), ("unbacked", 0.0)]:
         for scenario in SCENARIOS:

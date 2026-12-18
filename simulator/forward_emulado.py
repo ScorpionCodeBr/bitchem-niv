@@ -796,10 +796,58 @@ def _ler_parcial(nome):
     return json.loads((PARCIAIS / f"{nome}.json").read_text())
 
 
+# Tetos declarados das contagens da CLI (2026-12-18): padroes e uso
+# registrado sao 1.000 bootstrap / 500 iid / 20 seeds, em faixas de
+# 200; teto = 10x cada padrao, ainda limitado e fatiavel pelas
+# mesmas faixas. Zero/negativo gerava conjunto vazio e so quebrava
+# (ou passava vazio) depois do trabalho; faixa fora do total
+# fatiava vazio em silencio, inicio negativo multiplo de 100
+# passava no assert de alinhamento, e cenario adversarial fora da
+# lista so estourava IndexError depois de gerar todos os caminhos.
+TETOS_CLI = {"bootstrap": 10000, "iid": 5000, "seeds": 200}
+
+
+def _validar_contagem(nome, valor):
+    teto = TETOS_CLI[nome]
+    if isinstance(valor, bool) or not isinstance(valor, int) \
+            or not 1 <= valor <= teto:
+        raise ValueError(
+            f"--{nome} deve ser inteiro entre 1 e {teto}; "
+            f"recebido {valor!r}")
+    return valor
+
+
+def _validar_contagens(n_bootstrap, n_iid, seeds=20):
+    _validar_contagem("bootstrap", n_bootstrap)
+    _validar_contagem("iid", n_iid)
+    _validar_contagem("seeds", seeds)
+
+
+def _validar_faixa(parte, inicio, fim, n_bootstrap, n_iid):
+    if parte not in ("bootstrap", "iid", "adversarial"):
+        raise ValueError(f"parte desconhecida: {parte!r}")
+    total = {"bootstrap": n_bootstrap, "iid": n_iid}.get(parte)
+    if total is None:  # adversarial: cenarios declarados + diagnostico
+        total = len(cenarios_adversariais()) + 1
+    for nome, valor in (("inicio", inicio), ("fim", fim)):
+        if isinstance(valor, bool) or not isinstance(valor, int):
+            raise ValueError(f"--{nome} deve ser inteiro; recebido {valor!r}")
+    if not 0 <= inicio < fim <= total:
+        raise ValueError(
+            f"faixa {parte} deve satisfazer 0 <= inicio < fim <= {total}; "
+            f"recebido inicio={inicio}, fim={fim}")
+    if parte in ("bootstrap", "iid") and inicio % 100 != 0:
+        raise ValueError(
+            "faixa de caminhos deve comecar em multiplo de 100 "
+            f"(lotes alinhados); recebido inicio={inicio}")
+
+
 def executar_parte(parte, inicio, fim, n_bootstrap, n_iid, seeds):
     """Executa um peda\u00e7o e salva parcial (checkpoint). Mesmas seeds,
     lotes e crit\u00e9rios da execu\u00e7\u00e3o completa; existe porque a
     execu\u00e7\u00e3o longa foi morta pelo ambiente em 2026-12-17."""
+    _validar_contagens(n_bootstrap, n_iid, seeds)
+    _validar_faixa(parte, inicio, fim, n_bootstrap, n_iid)
     diarios = retornos_diarios_reais()
     caminhos, caminhos_iid = _gerar_caminhos(diarios, n_bootstrap, n_iid)
     if parte == "bootstrap":
@@ -829,6 +877,7 @@ def executar_parte(parte, inicio, fim, n_bootstrap, n_iid, seeds):
 
 
 def agregar_parciais(n_bootstrap, n_iid):
+    _validar_contagens(n_bootstrap, n_iid)
     inicio_t = time.time()
     equiv = verificar_equivalencia()
     print(f"Equival\u00eancia r\u00e9plica x advance() real (96 rodadas): "
@@ -874,14 +923,24 @@ def main():
     ap.add_argument("--agregar", action="store_true",
                     help="agrega os parciais e pontua os portoes")
     args = ap.parse_args()
+    try:
+        _validar_contagens(args.bootstrap, args.iid, args.seeds)
+        if not args.parte and (args.inicio != 0 or args.fim is not None):
+            raise ValueError("--inicio/--fim so valem com --parte")
+        if args.parte:
+            fim = args.fim
+            if fim is None:
+                fim = {"bootstrap": args.bootstrap, "iid": args.iid,
+                       "adversarial": len(cenarios_adversariais()) + 1}[args.parte]
+            _validar_faixa(args.parte, args.inicio, fim,
+                           args.bootstrap, args.iid)
+            args.fim = fim
+    except ValueError as erro:
+        ap.error(str(erro))
     if args.agregar:
         return agregar_parciais(args.bootstrap, args.iid)
     if args.parte:
-        fim = args.fim
-        if fim is None:
-            fim = {"bootstrap": args.bootstrap, "iid": args.iid,
-                   "adversarial": 16}[args.parte]
-        return executar_parte(args.parte, args.inicio, fim,
+        return executar_parte(args.parte, args.inicio, args.fim,
                               args.bootstrap, args.iid, args.seeds)
     inicio_t = time.time()
     equiv = verificar_equivalencia()
