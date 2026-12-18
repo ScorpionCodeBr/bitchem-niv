@@ -432,11 +432,48 @@ def advance(btc_price, confirmar_extremo=False):
     return state
 
 
+USO_CLI = ("uso: nanocosm_forward.py init <preco> [substituir-estado] | "
+           "advance <preco> [confirmar-extremo]")
+
+
+def _validar_cli(argv, estado=None):
+    """Verbo exato e nenhum lixo (2026-12-18): antes, qualquer verbo
+    que nao fosse 'init' AVANCAVA o forward real ('status 45500'
+    virou rodada), 'init' por cima apagava todo o historico em
+    silencio, argumento extra qualquer era aceito e a falta de
+    argumentos estourava IndexError. Substituir estado existente
+    continua possivel, mas so com o token explicito
+    'substituir-estado' -- nunca em silencio, nunca impossivel.
+    Devolve (verbo, preco, confirmar_extremo); nao escreve nada."""
+    estado = STATE if estado is None else estado
+    if len(argv) not in (2, 3) or argv[0] not in ("init", "advance"):
+        raise ValueError(USO_CLI)
+    verbo, extras = argv[0], argv[2:]
+    permitido = ("substituir-estado" if verbo == "init"
+                 else "confirmar-extremo")
+    if extras and extras != [permitido]:
+        raise ValueError(USO_CLI)
+    try:
+        preco = float(argv[1])
+    except ValueError:
+        raise ValueError(USO_CLI) from None
+    if verbo == "init" and estado.exists() and not extras:
+        raise ValueError(
+            "estado do forward ja existe; init apagaria todo o "
+            "historico. Para substituir de proposito, repita com "
+            "'substituir-estado'")
+    return verbo, preco, extras == ["confirmar-extremo"]
+
+
 if __name__ == "__main__":
     import sys
-    price = float(sys.argv[2])
-    state = init(price) if sys.argv[1] == "init" else advance(
-        price, confirmar_extremo="confirmar-extremo" in sys.argv[3:])
+    try:
+        verbo, price, confirmar = _validar_cli(sys.argv[1:])
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        raise SystemExit(2) from None
+    state = (init(price) if verbo == "init"
+             else advance(price, confirmar_extremo=confirmar))
     alive = [c for c in state["clients"] if not c["bankrupt"]]
     print(json.dumps({"rounds": state["rounds"], "btc": state["last_btc_usd"],
                       "niv_index": round(state["niv_index"], 4),

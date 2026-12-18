@@ -56,3 +56,47 @@ def test_forward_contagens_e_faixas():
                  ("adversarial", 0, total_adv + 1, 1000, 500),
                  ("outra", 0, 1, 1000, 500)):
         _rejeita(fe._validar_faixa, *args)
+
+
+def test_cli_forward_verbo_exato_e_init_nao_apaga():
+    """2026-12-18: verbo desconhecido avancava o forward, init por
+    cima apagava o historico, lixo extra era aceito. So validacao;
+    nenhum estado real e tocado (caminhos temporarios)."""
+    import tempfile
+    from pathlib import Path
+
+    import nanocosm_forward as nf
+
+    with tempfile.TemporaryDirectory() as tmp:
+        existe = Path(tmp) / "estado.json"
+        existe.write_text("{}")
+        ausente = Path(tmp) / "novo.json"
+        for argv in ([], ["advance"], ["status", "45500"],
+                     ["Advance", "45500"], ["advance", "x"],
+                     ["advance", "46100", "qualquer-coisa"],
+                     ["advance", "46100", "substituir-estado"],
+                     ["init", "46000", "confirmar-extremo"],
+                     ["advance", "46100", "confirmar-extremo", "x"]):
+            try:
+                nf._validar_cli(argv, estado=existe)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"aceito indevidamente: {argv}")
+        # init sobre estado existente: recusado sem token, possivel com.
+        try:
+            nf._validar_cli(["init", "46000"], estado=existe)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("init apagaria o historico em silencio")
+        assert nf._validar_cli(["init", "46000", "substituir-estado"],
+                               estado=existe) == ("init", 46000.0, False)
+        assert nf._validar_cli(["init", "46000"],
+                               estado=ausente) == ("init", 46000.0, False)
+        assert nf._validar_cli(["advance", "46100"],
+                               estado=existe) == ("advance", 46100.0, False)
+        assert nf._validar_cli(
+            ["advance", "46100", "confirmar-extremo"],
+            estado=existe) == ("advance", 46100.0, True)
+        assert existe.read_text() == "{}" and not ausente.exists()
