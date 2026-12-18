@@ -30,7 +30,41 @@ PERSONALIDADES = ["conservador", "poupador", "comerciante", "tomador",
                   "especulador", "arbitrador", "fundo", "maximalista"]
 TOL = 1e-6
 
+# --estado aceita arquivo de terceiro: sem teto, estado de 70 MiB era
+# lido e auditado inteiro e 20.000 clientes eram processados
+# (2026-12-18). Mesmos tetos declarados do advance() e do pontuador:
+# 64 MiB conferidos por stat antes de ler, 3.000 clientes (10x os 300),
+# aninhamento patologico e constantes nao finitas viram ValueError.
+ESTADO_TETO_BYTES = 64 * 1024 * 1024
+ESTADO_TETO_CLIENTES = 3000
+
 resultados = []
+
+
+def _carregar_estado(caminho):
+    tamanho = caminho.stat().st_size
+    if tamanho > ESTADO_TETO_BYTES:
+        raise ValueError(
+            f"estado acima do teto declarado ({tamanho} > "
+            f"{ESTADO_TETO_BYTES} bytes); nao lido nem auditado")
+
+    def _constante(nome):  # NaN / Infinity / -Infinity do json
+        raise ValueError(f"constante nao finita no estado: {nome}")
+
+    try:
+        estado = json.loads(caminho.read_text(), parse_constant=_constante)
+    except RecursionError:
+        raise ValueError(
+            "estado com aninhamento patologico; rejeitado") from None
+    if not isinstance(estado, dict):
+        raise ValueError("estado nao e um objeto JSON; rejeitado")
+    clientes = estado.get("clients")
+    if clientes is not None and (not isinstance(clientes, list)
+                                  or len(clientes) > ESTADO_TETO_CLIENTES):
+        raise ValueError(
+            f"clients invalido ou acima do teto "
+            f"({ESTADO_TETO_CLIENTES}); rejeitado")
+    return estado
 
 
 def item(nome, passou, detalhe):
@@ -57,7 +91,7 @@ def main():
     print(f"Estado: {caminho} (somente leitura; nada será escrito nem avançado)\n")
 
     try:
-        estado = json.loads(caminho.read_text())
+        estado = _carregar_estado(caminho)
     except Exception as e:  # arquivo ilegível reprova tudo o resto
         item("arquivo de estado legível", False, f"erro ao ler/parsear: {e}")
         return 1
