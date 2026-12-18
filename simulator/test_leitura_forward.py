@@ -90,3 +90,48 @@ def test_trechos_de_desenho_separados():
     t = r["trechos_de_desenho"]
     assert t["desenho_antigo_genese_ate_rodada"]["delta_niv_pct"] == -1.0
     assert t["desenho_novo_da_rodada_ate_vencimento"]["rodada_inicial"] == 198
+
+
+def _rejeita(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("entrada hostil aceita")
+
+
+def test_nao_finito_nunca_pontua():
+    # Antes: bad_debt/reserva NaN sumiam no max/min e a leitura PASSAVA.
+    for campo, valor in (("bad_debt", float("nan")),
+                         ("reserve_pool", float("nan")),
+                         ("bad_debt", float("-inf")),
+                         ("niv_index", float("nan")),
+                         ("vol_index", float("inf")),
+                         ("btc_usd", "88")):
+        estado = _estado(_linha())
+        estado["history"][1][campo] = valor
+        _rejeita(lambda e=estado: lf.pontuar(e, "10d", ensaio=True))
+    estado = _estado(_linha())
+    estado["history"] = estado["history"] * (lf.HISTORY_TETO // 2 + 1)
+    _rejeita(lambda: lf.pontuar(estado, "10d", ensaio=True))
+
+
+def test_carga_com_teto_e_sem_constantes(tmp_path=None):
+    import json
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / "nan.json").write_text('{"genesis_btc_usd": NaN, "history": []}')
+        _rejeita(lambda: lf._carregar_estado(d / "nan.json"))
+        (d / "aninhado.json").write_text("[" * 200_000 + "]" * 200_000)
+        _rejeita(lambda: lf._carregar_estado(d / "aninhado.json"))
+        (d / "lista.json").write_text("[]")
+        _rejeita(lambda: lf._carregar_estado(d / "lista.json"))
+        grande = d / "grande.json"
+        with open(grande, "wb") as f:  # esparso: stat rejeita sem ler
+            f.truncate(lf.ESTADO_TETO_BYTES + 1)
+        _rejeita(lambda: lf._carregar_estado(grande))
+        (d / "ok.json").write_text(json.dumps(_estado(_linha())))
+        r = lf.pontuar(lf._carregar_estado(d / "ok.json"), "10d", ensaio=True)
+        assert r["veredito"] == lf.PASSOU

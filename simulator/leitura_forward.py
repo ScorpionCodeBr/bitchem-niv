@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -57,6 +58,68 @@ VENCIMENTOS = {
 LIMIARES_INDICE = {"10d": (2.9, 5.0), "30d": (5.0, 10.0)}
 PASSOU, RESSALVA, REPROVOU = "PASSOU", "PASSOU COM RESSALVA", "REPROVOU"
 ORDEM = {PASSOU: 0, RESSALVA: 1, REPROVOU: 2}
+
+# Tetos declarados da entrada (2026-12-18, rapidez e qualidade): o
+# pontuador aceitava --estado de qualquer tamanho (70 MiB pontuado,
+# 300 mil linhas de history em ~5,3 s sob contencao, aninhamento de
+# 200 mil niveis estourando RecursionError) e o json do Python aceita
+# NaN/Infinity -- bad_debt=NaN ou reserve_pool=NaN sumiam no max/min e
+# a leitura saia PASSOU. Mesmos 64 MiB do caminho advance(); history
+# legitimo cresce 48/dia, 200 mil linhas sao ~11 anos de observacao.
+# Nao finito nunca pontua: rejeita alto e claro, sem escrever nada.
+ESTADO_TETO_BYTES = 64 * 1024 * 1024
+HISTORY_TETO = 200_000
+
+
+def _finito(valor, nome):
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) \
+            or not math.isfinite(valor):
+        raise ValueError(f"{nome} nao e numero finito: {valor!r}")
+    return valor
+
+
+def _carregar_estado(caminho):
+    tamanho = caminho.stat().st_size
+    if tamanho > ESTADO_TETO_BYTES:
+        raise ValueError(
+            f"estado acima do teto declarado ({tamanho} > "
+            f"{ESTADO_TETO_BYTES} bytes); nao lido nem pontuado")
+
+    def _constante(nome):  # NaN / Infinity / -Infinity do json
+        raise ValueError(f"constante nao finita no estado: {nome}")
+
+    try:
+        estado = json.loads(caminho.read_text(), parse_constant=_constante)
+    except RecursionError:
+        raise ValueError(
+            "estado com aninhamento patologico; rejeitado") from None
+    if not isinstance(estado, dict):
+        raise ValueError("estado nao e um objeto JSON; rejeitado")
+    return estado
+
+
+def _validar_estado(estado):
+    """Campos consumidos pela pontuacao: finitos, history limitado."""
+    if not isinstance(estado, dict):
+        raise ValueError("estado nao e um objeto; rejeitado")
+    history = estado.get("history", [])
+    if not isinstance(history, list) or len(history) > HISTORY_TETO:
+        raise ValueError(
+            f"history invalido ou acima do teto ({HISTORY_TETO}); rejeitado")
+    _finito(estado.get("genesis_btc_usd"), "genesis_btc_usd")
+    for h in history:
+        if not isinstance(h, dict):
+            raise ValueError("linha de history nao e objeto; rejeitado")
+        _finito(h.get("round"), "history.round")
+        _finito(h.get("niv_index"), "history.niv_index")
+        _finito(h.get("btc_usd"), "history.btc_usd")
+        for campo in ("vol_index", "bad_debt", "reserve_pool", "alive"):
+            if h.get(campo) is not None:
+                _finito(h[campo], f"history.{campo}")
+    inicio = estado.get("vol_series_start")
+    if inicio:
+        _finito(inicio.get("niv_index"), "vol_series_start.niv_index")
+    return history
 
 
 def _ts(texto):
@@ -120,7 +183,7 @@ def _componente_vol(estado, linha):
 def pontuar(estado, horizonte, ensaio=False):
     """None se nenhuma rodada registrada alcançou o vencimento."""
     vencimento = VENCIMENTOS[horizonte]
-    history = sorted(estado.get("history", []), key=lambda h: h["round"])
+    history = sorted(_validar_estado(estado), key=lambda h: h["round"])
     candidatas = [h for h in history if _ts(h["ts_utc"]) >= vencimento]
     if not candidatas:
         return None
@@ -233,7 +296,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.estado != ESTADO_PADRAO and not a.ensaio:
         p.error("estado alternativo só com --ensaio (a leitura real lê o estado vivo)")
-    estado = json.loads(a.estado.read_text())
+    estado = _carregar_estado(a.estado)
     r = pontuar(estado, a.horizonte, ensaio=a.ensaio)
     if r is None:
         print(f"ainda não venceu / sem rodada registrada após "
