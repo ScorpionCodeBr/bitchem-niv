@@ -139,7 +139,7 @@ def main():
     state = json.loads((BASE / "state" / "simulator_state"
                         / "nanocosm_forward.json").read_text())
     with Pool(4) as pool:
-        data = dict(zip(SCEN, pool.map(scenario, SCEN)))
+        data = dict(zip(SCEN, pool.map(scenario, SCEN), strict=True))
     res = {"nanocosmo_rounds": state["rounds"], "paineis": NPAN,
            "M": M, "horizonte_janelas": HP, "sigma": SG,
            "limiar_cauda_baixa": LOW,

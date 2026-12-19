@@ -69,7 +69,7 @@ def main():
         sd2 = 4.0 + sg * sg
         for name, delta in DELTAS.items():
             maxs = sorted(cusum_max_and_fire(
-                [b + sg * e for b, e in zip(bias, eps)], delta, sd2)[0]
+                [b + sg * e for b, e in zip(bias, eps, strict=True)], delta, sd2)[0]
                 for bias, eps, _ in calib)
             hs[(sg, name)] = maxs[int(0.96 * TRIALS)]
     res = {"nanocosmo_rounds": state["rounds"], "trials": TRIALS,
@@ -86,7 +86,7 @@ def main():
             fires = {n: [] for n in list(DELTAS) + list(MAS)}
             uncond = {n: [] for n in list(DELTAS) + list(MAS)}
             for bias, eps, cum in seqs:
-                obs = [b + sg * e for b, e in zip(bias, eps)]
+                obs = [b + sg * e for b, e in zip(bias, eps, strict=True)]
                 for name, delta in DELTAS.items():
                     _, tau = cusum_max_and_fire(obs, delta, sd2, hs[(sg, name)])
                     if tau:

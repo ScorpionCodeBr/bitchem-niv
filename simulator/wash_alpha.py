@@ -55,13 +55,13 @@ def alloc_urgency(rep, cap_alpha=None, cap_s=None):
 
 
 def alloc_proportional(rep):
-    th = BUDGET / sum(w * a * BRUTO for (w, _, _), a in zip(TYPES, rep))
+    th = BUDGET / sum(w * a * BRUTO for (w, _, _), a in zip(TYPES, rep, strict=True))
     return [th * a * BRUTO for a in rep]
 
 
 def alloc_franchise(rep, d=0.12):
     base = [max(0.0, a * BRUTO - d) for a in rep]
-    den = sum(w * b for (w, _, _), b in zip(TYPES, base))
+    den = sum(w * b for (w, _, _), b in zip(TYPES, base, strict=True))
     if den <= 0:
         return [0.0] * 4
     th = BUDGET / den
@@ -101,7 +101,7 @@ def nash(rule, fee, amax=0.24):
 def outcome(rep, s, fee):
     giros = [round(100 * evaluate(s, vs)[2], 1) for vs in (V_POS, V_NEG)]
     wash_waste = sum(w * fee * (r - a)
-                     for (w, _, a), r in zip(TYPES, rep))
+                     for (w, _, a), r in zip(TYPES, rep, strict=True))
     return {"alfa_reportado": rep,
             "s_por_tipo_pct": [round(x, 4) for x in s],
             "giro_retido_pos_neg_pct": giros,
@@ -117,7 +117,7 @@ def fee_threshold(rule):
     for _ in range(40):
         mid = (lo + hi) / 2
         rep, _ = nash(rule, mid)
-        if max(r - a for r, a in zip(rep, TRUE_A)) < 1e-9:
+        if max(r - a for r, a in zip(rep, TRUE_A, strict=True)) < 1e-9:
             hi = mid
         else:
             lo = mid

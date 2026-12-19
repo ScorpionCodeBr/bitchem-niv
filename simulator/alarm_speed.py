@@ -71,7 +71,7 @@ def calibrate(calib_iid, calib_reg10, sg):
     sd2 = 4.0 + sg * sg
     mx_m, mx_p, mx_slope = [], [], []
     for bias, eps, _ in calib_iid:
-        tr = traj([b + sg * e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
         mx_m.append(max(x[0] for x in tr))
         mx_p.append(max(x[1] for x in tr))
         sp = [0.0] + [x[1] for x in tr]
@@ -80,13 +80,13 @@ def calibrate(calib_iid, calib_reg10, sg):
           "teto_inclinacao6_fa4": quant(mx_slope, 0.96)}
     vals = []
     for bias, eps, _ in calib_reg10:
-        tr = traj([b + sg * e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
         vals.append(max(x[1] for x in tr))
     hs["h_mais_reg10_fa4"] = quant(vals, 0.96)
     cap = hs["h_menos_fa4"] / 2
     vals = []
     for bias, eps, _ in calib_iid:
-        tr = traj([b + sg * e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
         vals.append(max(sm - min(p, cap) for sm, _, p in tr))
     hs["h_mem_cap"] = quant(vals, 0.96)
     hs["teto_credito"] = cap
@@ -140,7 +140,7 @@ def main():
             uncond = {d: [] for d in DETECTORS}
             net = {d: [] for d in DETECTORS}
             for bias, eps, cum in seqs:
-                tr = traj([b + sg * e for b, e in zip(bias, eps)], sd2)
+                tr = traj([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
                 for det in DETECTORS:
                     tau = fire(tr, det, hs[sg])
                     if tau:

@@ -31,7 +31,7 @@ nao evidencia sobre a NIV):
 """
 import json, math
 from pathlib import Path
-from batch_acceptance import retention, burden_pct, fee_revenue_pct, SHARE_HIGH, S_LOGIT
+from batch_acceptance import burden_pct, SHARE_HIGH, S_LOGIT
 from exit_spiral import cost_per_cycle
 from spin_batch import q_eff, wait_cost_pct_per_cycle, TOL, RULER_YR
 

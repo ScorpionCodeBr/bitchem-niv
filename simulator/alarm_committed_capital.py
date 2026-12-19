@@ -10,7 +10,7 @@ Q=2142, divida=1401, densidade 0,379, geracao v=3%/dia = 17,5/dia,
 A_crash=5,0. Cenarios declarados, nao evidencia forward. Fiat so
 termometro; preco primario em satoshis (R = sats/NIV).
 """
-import json, math
+import json
 from pathlib import Path
 
 Q, DEBT, DENS = 2142.0, 1401.0, 0.379

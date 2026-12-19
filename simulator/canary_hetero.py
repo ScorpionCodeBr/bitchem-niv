@@ -37,7 +37,7 @@ from bilateral_probe import choose_arm
 from concentration_composite import WORLDS, composite
 from coverage_floor import alloc_cov
 from dual_guard import step_data2
-from level_guard import B_REF, HONEST, K_OBS, REPS, SIGMA, probe_order
+from level_guard import HONEST, K_OBS, REPS, probe_order
 from peak_fine import COARSE, P
 from tax_bases import metrics
 

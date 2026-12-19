@@ -45,7 +45,6 @@ import json
 from pathlib import Path
 from auction_heterogeneity import (BUDGET, BRUTO, LIQUIDO, TYPES, V_NEG,
                                    V_POS, caps, evaluate, onus)
-from internal_discount import retention
 from screening_v import alloc_threshold_then_marginal, surplus
 
 BASE = Path(__file__).resolve().parents[1]
@@ -56,7 +55,7 @@ VERIF = caps()  # desconto verificado por tipo = alfa_i x bruto
 
 def solve_theta(base):
     """theta que exaure o orcamento sobre a base de reembolso dada."""
-    denom = sum(w * b for (w, _, _), b in zip(TYPES, base))
+    denom = sum(w * b for (w, _, _), b in zip(TYPES, base, strict=True))
     return BUDGET / denom if denom > 0 else 0.0
 
 
@@ -79,7 +78,7 @@ def alloc_cap(m):
     for _ in range(80):
         th = (lo + hi) / 2
         spent = sum(w * min(m, th * v)
-                    for (w, _, _), v in zip(TYPES, VERIF))
+                    for (w, _, _), v in zip(TYPES, VERIF, strict=True))
         if spent < BUDGET:
             lo = th
         else:
@@ -95,7 +94,7 @@ def outcome(s_list, vs):
             "retencao_estoque_pct": round(100 * stock_w, 1),
             "retencao_giro_pct": round(100 * giro_w, 1),
             "gasto_pct_estoque": round(
-                sum(w * x for (w, _, _), x in zip(TYPES, s_list)), 4)}
+                sum(w * x for (w, _, _), x in zip(TYPES, s_list, strict=True)), 4)}
 
 
 def main():
@@ -175,7 +174,7 @@ def main():
     for rotulo, verif in (("sem_teto_regua_B_dobra_tipo3",
                            VERIF[:3] + [2 * VERIF[3]]),
                           ("com_teto_regua", VERIF)):
-        th = BUDGET / sum(w * v for (w, _, _), v in zip(TYPES, verif))
+        th = BUDGET / sum(w * v for (w, _, _), v in zip(TYPES, verif, strict=True))
         s_list = [th * v for v in verif]
         # onus verdadeiro: tipo 3 paga desconto dobrado, reembolsado th;
         # kickback de metade do reembolso extra volta ao comerciante

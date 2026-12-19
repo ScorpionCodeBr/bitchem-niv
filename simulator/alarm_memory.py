@@ -83,7 +83,7 @@ def calibrate(seqs, sg):
     sd2 = 4.0 + sg * sg
     vals = {d: [] for d in DETECTORS}
     for bias, eps, _ in seqs:
-        obs = [b + sg * e for b, e in zip(bias, eps)]
+        obs = [b + sg * e for b, e in zip(bias, eps, strict=True)]
         stats = all_stats(obs, sd2)
         for i, d in enumerate(DETECTORS):
             vals[d].append(max(stats[i]))
@@ -116,7 +116,7 @@ def main():
             uncond = {n: [] for n in DETECTORS}
             net_gain = {n: [] for n in DETECTORS}
             for bias, eps, cum in seqs:
-                obs = [b + sg * e for b, e in zip(bias, eps)]
+                obs = [b + sg * e for b, e in zip(bias, eps, strict=True)]
                 stats = all_stats(obs, sd2)
                 for i, det in enumerate(DETECTORS):
                     traj = stats[i]

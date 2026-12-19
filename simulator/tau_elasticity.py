@@ -39,7 +39,7 @@ TAU_MAX = 1.0  # % por giro, varredura
 
 def volume(s, true_alpha, vs, tau):
     return sum(w * g * retention(onus(a) - si, v - tau * g)
-               for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs))
+               for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs, strict=True))
 
 
 def revenue(s, true_alpha, vs, tau):
@@ -68,7 +68,7 @@ def roots(s, true_alpha, vs, budget, n=4000):
 
 def metrics_tau(s, true_alpha, vs, tau):
     rets = [retention(onus(a) - si, v - tau * g)
-            for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs)]
+            for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs, strict=True)]
     giro_tot = sum(w * g for w, g, _ in TYPES)
     need = [TYPES[i][0] * true_alpha[i] for i in range(4)]
     return {
@@ -76,9 +76,9 @@ def metrics_tau(s, true_alpha, vs, tau):
         "receita_pct_estoque": round(revenue(s, true_alpha, vs, tau), 4),
         "volume_retido": round(volume(s, true_alpha, vs, tau), 4),
         "giro_retido_pct": round(100 * sum(
-            w * g * r for (w, g, _), r in zip(TYPES, rets)) / giro_tot, 1),
+            w * g * r for (w, g, _), r in zip(TYPES, rets, strict=True)) / giro_tot, 1),
         "ret_necessidade_pct": round(
-            100 * sum(n_ * r for n_, r in zip(need, rets)) / sum(need), 1),
+            100 * sum(n_ * r for n_, r in zip(need, rets, strict=True)) / sum(need), 1),
         "pior_tipo_pct": round(100 * min(rets), 1),
         "retencao_por_tipo_pct": [round(100 * r, 1) for r in rets],
         "custo_taxa_por_tipo_pct_estoque": [

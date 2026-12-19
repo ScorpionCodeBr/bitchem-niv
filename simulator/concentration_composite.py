@@ -37,8 +37,8 @@ OUT = (BASE / "state" / "simulator_state"
        / "concentration_composite_2026-12-14.json")
 OLD = [a for _, _, a in TYPES]
 GIRO = [g for _, g, _ in TYPES]
-A_MEAN = sum(w * a for (w, _, _), a in zip(TYPES, OLD))
-G_MEAN = sum(w * g for (w, g, _), g in zip(TYPES, GIRO))
+A_MEAN = sum(w * a for (w, _, _), a in zip(TYPES, OLD, strict=True))
+G_MEAN = sum(w * g for (w, g, _), g in zip(TYPES, GIRO, strict=True))
 WORLDS = {
     "original": (OLD, OLD),
     "escala_x2_janela": ([min(2 * a, 0.24) for a in OLD], OLD),
@@ -50,7 +50,7 @@ CAPS = (1.0, 0.40, 0.25)
 
 def composite(signal_alpha):
     return [min(a / A_MEAN, g / G_MEAN)
-            for a, g in zip(signal_alpha, GIRO)]
+            for a, g in zip(signal_alpha, GIRO, strict=True)]
 
 
 def alloc(signal, true_alpha, cap_share):
@@ -75,12 +75,12 @@ def metrics(s, true_alpha):
                for i in range(4)]}
     for nome, vs in (("pos", V_POS), ("neg", V_NEG)):
         rets = [retention(onus(a) - si, v)
-                for si, a, v in zip(s, true_alpha, vs)]
+                for si, a, v in zip(s, true_alpha, vs, strict=True)]
         need = [TYPES[i][0] * true_alpha[i] for i in range(4)]
         out[f"ret_estoque_{nome}_pct"] = round(
-            100 * sum(w * r for (w, _, _), r in zip(TYPES, rets)), 1)
+            100 * sum(w * r for (w, _, _), r in zip(TYPES, rets, strict=True)), 1)
         out[f"ret_necessidade_{nome}_pct"] = round(
-            100 * sum(n * r for n, r in zip(need, rets)) / sum(need), 1)
+            100 * sum(n * r for n, r in zip(need, rets, strict=True)) / sum(need), 1)
         out[f"pior_tipo_{nome}_pct"] = round(100 * min(rets), 1)
     return out
 

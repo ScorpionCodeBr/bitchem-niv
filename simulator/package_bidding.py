@@ -137,14 +137,14 @@ def main():
         cen = {"v_por_tipo": vs,
                "pacote_limiar_necessario_pct": [
                    round(max(0.0, min(onus(a) - v, caps()[i])), 4)
-                   for i, ((w, g, a), v) in enumerate(zip(TYPES, vs))],
+                   for i, ((w, g, a), v) in enumerate(zip(TYPES, vs, strict=True))],
                "custo_pacote_limiar_pct_estoque": [
                    round(w * max(0.0, min(onus(a) - v, caps()[i])), 4)
-                   for i, ((w, g, a), v) in enumerate(zip(TYPES, vs))]}
+                   for i, ((w, g, a), v) in enumerate(zip(TYPES, vs, strict=True))]}
         regras = {}
-        s = alloc_equal(); regras["igual_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s)))
-        s = alloc_greedy_giro(vs); regras["marginal_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s)))
-        s = alloc_urgency(); regras["urgencia_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s)))
+        s = alloc_equal(); regras["igual_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s, strict=True)))
+        s = alloc_greedy_giro(vs); regras["marginal_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s, strict=True)))
+        s = alloc_urgency(); regras["urgencia_1613"] = (s, sum(w * x for (w, _, _), x in zip(TYPES, s, strict=True)))
         regras["pacote_limiar"] = alloc_threshold_package(vs)
         regras["pacote_limiar_mais_resto_marginal"] = alloc_threshold_then_marginal(vs)
         for frac, rotulo in ((0.5, "bloco_metade_teto"), (0.25, "bloco_quarto_teto"),

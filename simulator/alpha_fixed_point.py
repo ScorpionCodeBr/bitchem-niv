@@ -32,7 +32,7 @@ Modelo declarado (hipotese, nao evidencia; marco zero):
   comparado ao estoque BTC emergente de hoje. Tetos declarados de
   25% e 50% desse estoque.
 """
-import json, math
+import json
 from pathlib import Path
 from batch_acceptance import SHARE_HIGH
 from hybrid_alpha_subsidy import subsidy_hybrid

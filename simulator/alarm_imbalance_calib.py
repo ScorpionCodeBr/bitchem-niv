@@ -22,7 +22,7 @@ import json
 from pathlib import Path
 import numpy as np
 from alarm_imbalance import (calibrate_symmetric, panel_events_both,
-                             degrau, NPAN, EP)
+                             degrau, NPAN)
 from alarm_combined import residuals, calibrate_residual, M, HP, SG, A
 from alarm_common_shock import telegraph, units
 from scipy.special import ndtri

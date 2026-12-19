@@ -238,7 +238,7 @@ def cesta_mensal(itens, chave_peso):
     serie, cobertura = [], []
     for t in range(T):
         num_ = den = 0.0
-        for w, m in zip(pesos, muds):
+        for w, m in zip(pesos, muds, strict=True):
             if m[t] is not None:
                 num_ += w * m[t]
                 den += w
@@ -248,7 +248,7 @@ def cesta_mensal(itens, chave_peso):
 
 
 def _media_anualizada(serie, cobertura):
-    validos = [x for x, cov in zip(serie, cobertura)
+    validos = [x for x, cov in zip(serie, cobertura, strict=True)
                if x is not None and cov >= COBERTURA_MIN]
     if not validos:
         return None, 0
@@ -273,7 +273,7 @@ def estimar_d(itens):
             sj, cj, gj, _ = cestas[nomes[j]]
             if gi is None or gj is None:
                 continue
-            dif = [12.0 * (x - y) for x, y, a, b in zip(si, sj, ci, cj)
+            dif = [12.0 * (x - y) for x, y, a, b in zip(si, sj, ci, cj, strict=True)
                    if x is not None and y is not None
                    and a >= COBERTURA_MIN and b >= COBERTURA_MIN]
             D = abs(gi - gj)
@@ -357,7 +357,7 @@ def estimar_lambda_churn_wash(itens):
     # lambda: peso com >=1 reajuste nas últimas 12 variações, entre
     # itens com as 12 variações observadas nessa janela
     num_l = den_l = 0.0
-    for w, it in zip(pesos_ref, itens):
+    for w, it in zip(pesos_ref, itens, strict=True):
         janela = mudancas_log(it)[-12:]
         if len(janela) == 12 and all(x is not None for x in janela):
             den_l += w
@@ -368,7 +368,7 @@ def estimar_lambda_churn_wash(itens):
     # churn e diferencial entrantes vs saintes
     w_ent = w_sai = 0.0
     tend_ent, tend_sai = [], []
-    for w, it in zip(pesos_ref, itens):
+    for w, it in zip(pesos_ref, itens, strict=True):
         p = it["precos"]
         presentes = [t for t, x in enumerate(p) if x is not None]
         if not presentes:
@@ -388,11 +388,11 @@ def estimar_lambda_churn_wash(itens):
 
     # wash sinalizado: fração do peso e deslocamento médio ponderado
     w_wash = sum(w * it.get("fracao_flag_wash", 0.0)
-                 for w, it in zip(pesos_ref, itens))
+                 for w, it in zip(pesos_ref, itens, strict=True))
     if w_wash > 0:
         delta = sum(w * it.get("fracao_flag_wash", 0.0)
                     * abs(it.get("desvio_flag", 0.0))
-                    for w, it in zip(pesos_ref, itens)) / w_wash
+                    for w, it in zip(pesos_ref, itens, strict=True)) / w_wash
     else:
         delta = 0.0
     return {"lambda": lam, "c": c, "d": d, "w": w_wash, "delta": delta,
@@ -406,7 +406,7 @@ def n_efetivo(itens):
     pesos = [w / soma for w in pesos]
     hhi_item = sum(w * w for w in pesos)
     por_comerciante = {}
-    for w, it in zip(pesos, itens):
+    for w, it in zip(pesos, itens, strict=True):
         por_comerciante[it["comerciante"]] = \
             por_comerciante.get(it["comerciante"], 0.0) + w
     hhi_com = sum(w * w for w in por_comerciante.values())

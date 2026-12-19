@@ -47,7 +47,7 @@ from pathlib import Path
 from acceptance_subsidy import burden_alpha
 from batch_acceptance import SHARE_HIGH, S_LOGIT
 from kappa_measured import RATES_MO, wait_burden_pct
-from spin_batch import RULER_YR, TOL
+from spin_batch import RULER_YR
 
 BASE = Path(__file__).resolve().parents[1]
 OUT = BASE / "state" / "simulator_state" / "internal_discount_2026-12-14.json"

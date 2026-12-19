@@ -774,7 +774,7 @@ def _rodar_faixa(caminhos, inicio, fim, seed_base):
         linhas += rodar_nanocosmo_lote(
             np.array([diarios_para_rodadas(c) for c in lote]),
             seed_lote=seed_base + ini)
-    for linha, caminho in zip(linhas, caminhos[inicio:fim]):
+    for linha, caminho in zip(linhas, caminhos[inicio:fim], strict=True):
         linha["delta_btc"] = math.expm1(sum(caminho))
     sim = [rodar_simulador_conferencia(c, seed=seed_base + i)
            for i, c in enumerate(caminhos[inicio:fim], start=inicio)]

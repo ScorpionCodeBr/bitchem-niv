@@ -20,7 +20,7 @@ manufacture eligibility. Only objective cash costs (f actually
 paid, penalties actually paid) are farm-proof caps, because the
 farmer must pay them to collect at most the same.
 """
-import json, math
+import json
 from pathlib import Path
 
 ASYM, H, F0, LOCKED = (0.62, 1.04), 0.5, 0.974, 2.68
@@ -46,7 +46,7 @@ for K in (13, 26, 52):
         "nominal_RxK_over_asym": round(K / annuity(MU_H, K), 3),
         "pv_collected_over_asym": round(annuity(RENT, K) / annuity(MU_H, K), 3),
         "cost_borne_over_asym": round(RENT / MU_H, 3),
-        "net_profit_per_event": [round(p - c, 3) for p, c in zip(pv_farmer, cost_farmer)],
+        "net_profit_per_event": [round(p - c, 3) for p, c in zip(pv_farmer, cost_farmer, strict=True)],
         "net_over_asym": round(annuity(RENT, K) / annuity(MU_H, K) - RENT / MU_H, 3)}
 
 # 2) Splitting: R fixed per lot -> n sybil lots each collect R.
