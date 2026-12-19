@@ -106,7 +106,7 @@ def main():
         out["e_required"][f"u={u}"] = row
         print(f" u={u}: " + " ".join(
             f"a={a}:{('inf' if v is None else format(v, '.3f'))}"
-            for a, v in zip((0, .1, .25, .5, .75, 1), row.values())))
+            for a, v in zip((0, .1, .25, .5, .75, 1), row.values(), strict=True)))
 
     # Documentary partial slash beta: linear scaling + fixed points.
     print("\nbeta (peso do corte documental):")

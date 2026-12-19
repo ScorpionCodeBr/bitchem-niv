@@ -58,7 +58,7 @@ Dinheiro em Decimal; conservacao exata:
 
 Stdlib puro, sem rede. Pesquisa, como todo o projeto.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
@@ -336,7 +336,7 @@ class AlarmOptionA:
             # caucao do acusador compensa os acusados, A devolvida.
             for op_id, part in zip(acc.group,
                                    _split(acc.escrow_stakes,
-                                          len(acc.group))):
+                                          len(acc.group)), strict=True):
                 op = self.operators[op_id]
                 op.locked_stake = part
                 op.state = OperatorState.ACTIVE
@@ -374,7 +374,7 @@ class AlarmOptionA:
         # Sobra da franquia volta a cada membro; identidade expulsa.
         for op_id, part in zip(acc.group,
                                _split(acc.escrow_stakes - acc.slash_pool,
-                                      n)):
+                                      n), strict=True):
             self.wallets[op_id] += part
             self.operators[op_id].state = OperatorState.EXPELLED
         # Caucao do acusador devolvida (acusacao provada).
@@ -391,7 +391,7 @@ class AlarmOptionA:
 
     def _release_bond_to_accused(self, acc):
         for op_id, part in zip(acc.group,
-                               _split(acc.bond, len(acc.group))):
+                               _split(acc.bond, len(acc.group)), strict=True):
             self.wallets[op_id] += part
         self.escrow -= acc.bond
 

@@ -40,7 +40,7 @@ declarado ancorado no BTC real de hoje (US$ 47.269,26 as 02:11 UTC de
 historica. Nenhuma moeda inventada tem compradores hoje; demanda, oferta
 e a linha de credito sao hipoteses declaradas.
 """
-import json, math
+import json
 from pathlib import Path
 
 from escrow_offer import DEMAND, NET_SPREAD, pi_star

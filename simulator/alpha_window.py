@@ -72,10 +72,10 @@ def equal(true_alpha):
 
 def giro(s, true_alpha, vs):
     rets = [retention(onus(a) - si, v)
-            for si, a, v in zip(s, true_alpha, vs)]
+            for si, a, v in zip(s, true_alpha, vs, strict=True)]
     tot = sum(w * g for w, g, _ in TYPES)
     return round(100 * sum(w * g * r for (w, g, _), r
-                           in zip(TYPES, rets)) / tot, 1)
+                           in zip(TYPES, rets, strict=True)) / tot, 1)
 
 
 def both(s, true_alpha):
@@ -98,7 +98,7 @@ def main():
             curve = {}
             for t in DAYS:
                 k = min(t, W) / W
-                signal = [(1 - k) * o + k * n for o, n in zip(OLD, new)]
+                signal = [(1 - k) * o + k * n for o, n in zip(OLD, new, strict=True)]
                 curve[str(t)] = both(urgency(signal, new), new)
             entry["janelas"][str(W)] = curve
             print(" W", W, {t: curve[str(t)] for t in (0, 7, 30, 60)})
@@ -119,9 +119,9 @@ def main():
         for phi in (0.25, 0.5, 1.0):
             for t in (0, 7):
                 k = min(t, W) / W
-                signal = [(1 - k) * o + k * n for o, n in zip(OLD, new)]
+                signal = [(1 - k) * o + k * n for o, n in zip(OLD, new, strict=True)]
                 s_win, s_rec = urgency(signal, new), urgency(new, new)
-                s = [(1 - phi) * a + phi * b for a, b in zip(s_win, s_rec)]
+                s = [(1 - phi) * a + phi * b for a, b in zip(s_win, s_rec, strict=True)]
                 key = f"W{W}_phi{phi}_dia{t}"
                 res["adiantamento"][key] = {
                     "s_por_tipo_pct": [round(x, 4) for x in s],

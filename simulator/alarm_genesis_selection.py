@@ -36,7 +36,7 @@ excluding the founder stake. Genesis allocation of
 governance power, once sold/transferred, was not recoverable
 in-protocol.
 """
-import json, math
+import json
 from math import comb
 from pathlib import Path
 

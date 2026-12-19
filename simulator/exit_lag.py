@@ -37,7 +37,7 @@ import json
 import math
 from pathlib import Path
 
-from exit_elasticity import (capacity, exit_demand, internal_curve,
+from exit_elasticity import (exit_demand, internal_curve,
                              DELTA_CAP, SIGMAS)
 from niv_c_auction import clients, SHRINK
 from residual_put_discount import put_discount

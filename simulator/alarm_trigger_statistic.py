@@ -43,7 +43,7 @@ Q scenarios as before: P=56.37 slash pool, Q=38P minimum scale.
 Turnover tau and sigma_d are declared scenarios, not measurements:
 no NIV market exists, so neither is observable yet.
 """
-import json, math
+import json
 from pathlib import Path
 from statistics import NormalDist
 

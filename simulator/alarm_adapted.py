@@ -21,7 +21,6 @@ chave. 20.000 sequencias pareadas por braco (sementes 101/303/404).
 import json, random, statistics
 from pathlib import Path
 from alarm_regime import DELTAS, TRIALS, HORIZON
-from alarm_memory import CREDIT_WINDOWS
 from alarm_twotail import traj, quant
 from alarm_speed import ages
 from witness_intermittent import EXCESS_INFEAS, GAIN_SUM, draw_bias_fast
@@ -71,7 +70,7 @@ def calibrate(calib, sg):
     sd2 = 4.0 + sg*sg
     mx_m, mx_p = [], []
     for bias, eps, _ in calib:
-        tr = traj([b + sg*e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg*e for b, e in zip(bias, eps, strict=True)], sd2)
         mx_m.append(max(x[0] for x in tr))
         mx_p.append(max(x[1] for x in tr))
     return {"h_menos_fa4": quant(mx_m, 0.96),
@@ -101,7 +100,7 @@ def evaluate(seqs, sg, hs, credit, horizon=HORIZON):
     uncond = {d: [] for d in DETECTORS}
     net = {d: [] for d in DETECTORS}
     for bias, eps, cum in seqs:
-        tr = traj([b + sg*e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg*e for b, e in zip(bias, eps, strict=True)], sd2)
         for det in DETECTORS:
             tau = fire(tr, det, hs)
             if tau:

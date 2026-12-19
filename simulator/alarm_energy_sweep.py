@@ -47,7 +47,7 @@ def calibrate(kk, hs):
     eabs = float(np.abs(r).mean())
     cal = {"fa_base_epoca": round(fa, 4), "e_abs_honesto": round(eabs, 4),
            "pontos": {}}
-    for f, det in zip(FACTORS, DETS):
+    for f, det in zip(FACTORS, DETS, strict=True):
         c = f * eabs
         lo, hi = 1.0, 200.0
         for _ in range(20):

@@ -38,9 +38,9 @@ Modelo declarado (hipotese, nao evidencia; marco zero):
   a captura nao aparece no custo do protocolo, aparece na retencao que
   nao vem. Compensar exige orcamento /(1-kappa).
 """
-import json, math
+import json
 from pathlib import Path
-from batch_acceptance import SHARE_HIGH, S_LOGIT
+from batch_acceptance import SHARE_HIGH
 from hybrid_alpha_subsidy import subsidy_hybrid
 from internal_discount import burden_mixed, retention
 from kappa_measured import RATES_MO
@@ -71,10 +71,10 @@ def caps():
 def evaluate(s_list, vs):
     """Retencao ponderada por estoque e por giro; retencao por tipo."""
     rets = [retention(onus(a) - s, v)
-            for s, (_, _, a), v in zip(s_list, TYPES, vs)]
-    stock_w = sum(w * r for (w, _, _), r in zip(TYPES, rets))
+            for s, (_, _, a), v in zip(s_list, TYPES, vs, strict=True)]
+    stock_w = sum(w * r for (w, _, _), r in zip(TYPES, rets, strict=True))
     giro_tot = sum(w * g for w, g, _ in TYPES)
-    giro_w = sum(w * g * r for (w, g, _), r in zip(TYPES, rets)) / giro_tot
+    giro_w = sum(w * g * r for (w, g, _), r in zip(TYPES, rets, strict=True)) / giro_tot
     return rets, stock_w, giro_w
 
 
@@ -174,7 +174,7 @@ def main():
                 "retencao_estoque_pct": round(100 * stock_w, 1),
                 "retencao_giro_pct": round(100 * giro_w, 1),
                 "gasto_pct_estoque": round(
-                    sum(w * s for (w, _, _), s in zip(TYPES, s_list)), 4)}
+                    sum(w * s for (w, _, _), s in zip(TYPES, s_list, strict=True)), 4)}
             print(nome, regra, cen[regra])
         res["cenarios"][nome] = cen
 

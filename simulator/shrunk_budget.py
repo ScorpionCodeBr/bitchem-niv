@@ -26,7 +26,7 @@ Definicoes declaradas (hipotese, marco zero):
 """
 import json
 from pathlib import Path
-from auction_heterogeneity import BUDGET, TYPES, V_NEG, V_POS, onus
+from auction_heterogeneity import BUDGET, V_NEG, V_POS, onus
 from concentration_composite import WORLDS, composite
 from coverage_floor import alloc_cov
 from tax_bases import BASES, metrics, revenue
@@ -129,7 +129,7 @@ def main():
                         "cobertura_min_s_sobre_onus_sinal": round(min(
                             si / onus(a) for si, a in zip(
                                 alloc_cov(signal, true_a, sig_a, 0.20, b)[0],
-                                sig_a)), 3),
+                                sig_a, strict=True)), 3),
                         "passos_inviaveis_abaixo_do_maximo": int(gaps),
                         "melhor_liquido_necessidade": best}
                 else:

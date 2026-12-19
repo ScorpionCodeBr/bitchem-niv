@@ -121,8 +121,8 @@ def main():
         sys.path.insert(0, str(AQUI))
         from nanocosm import make_clients
         genese = make_clients(300, seed=7)
-        dif = max(abs(a["initial"] - b["initial"]) for a, b in zip(clientes, genese))
-        tipos_ok = all(a["kind"] == b["kind"] for a, b in zip(clientes, genese))
+        dif = max(abs(a["initial"] - b["initial"]) for a, b in zip(clientes, genese, strict=True))
+        tipos_ok = all(a["kind"] == b["kind"] for a, b in zip(clientes, genese, strict=True))
         item("gênese reproduzível (seed 7, saldos iniciais intactos)",
              dif == 0.0 and tipos_ok,
              f"maior diferença de saldo inicial = {dif:.3g}; tipos conferem: {'sim' if tipos_ok else 'não'}")
