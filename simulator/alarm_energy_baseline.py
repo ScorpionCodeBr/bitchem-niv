@@ -35,7 +35,7 @@ import json
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
-from alarm_epoch import EPOCH, GAIN_SUM
+from alarm_epoch import EPOCH
 from alarm_imbalance import calibrate_symmetric, NPAN, EP
 from alarm_combined import calibrate_residual, M, HP, SG, A
 from alarm_common_shock import telegraph, units

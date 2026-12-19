@@ -63,7 +63,7 @@ def main():
                 cum_manip.append(cum_manip[-1] + man)
             eps = [rng.gauss(0, 1.0) for _ in range(HORIZON)]
             for sg in SIGMAS:
-                obs = [b + sg * e for b, e in zip(biases, eps)]
+                obs = [b + sg * e for b, e in zip(biases, eps, strict=True)]
                 for cfg, (W, zc) in CFGS.items():
                     for modo, sd in (("ingenuo", 2.0),
                                      ("calibrado", math.sqrt(4.0 + sg * sg))):

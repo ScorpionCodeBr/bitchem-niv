@@ -18,7 +18,7 @@ pareadas por braco, mesmas sementes de 11:13 (101/404).
 import json, random, statistics
 from pathlib import Path
 from alarm_adapted import gen_honest, calibrate, fire
-from alarm_regime import DELTAS, TRIALS, HORIZON
+from alarm_regime import TRIALS, HORIZON
 from alarm_twotail import traj
 from witness_intermittent import GAIN_SUM, draw_bias_fast
 from witness_draw import bias_fast
@@ -77,7 +77,7 @@ def evaluate(seqs, sg, hs):
     net = {d: {m: [] for m in COSTS} for d in DETECTORS}
     manip_tot = {d: [] for d in DETECTORS}
     for bias, eps, cum, costs in seqs:
-        tr = traj([b + sg * e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
         for det in DETECTORS:
             tau = fire(tr, det, hs)
             if tau:

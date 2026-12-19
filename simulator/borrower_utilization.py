@@ -22,11 +22,11 @@ feed de mercado; fiat so termometro), nao evidencia historica. Nenhuma
 moeda inventada tem tomadores hoje; u e observado no mercado fiat,
 f e p sao hipoteses declaradas.
 """
-import json, math
+import json
 from pathlib import Path
 import borrower_extra
 from escrow_offer import NET_SPREAD
-from fiat_alternative import TAU, benefit_vs_fiat
+from fiat_alternative import benefit_vs_fiat
 from holder_subsidy import DESIGNS
 from lambda_segment import INTENSITIES, SEGMENTS, bisect_min
 

@@ -25,7 +25,7 @@ import json
 import math
 import random
 import statistics
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 
 # Fatia 19 (2026-12-17): constantes do nucleo vem do arquivo unico
 # params_v1.py (mesma pasta), sem mudar valor numerico algum.

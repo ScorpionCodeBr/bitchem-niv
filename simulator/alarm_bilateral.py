@@ -54,7 +54,7 @@ def calibrate(seqs, sg, dets):
     sd2 = 4.0 + sg * sg
     vals = {d: [] for d in dets}
     for bias, eps, _ in seqs:
-        traj = scores([b + sg * e for b, e in zip(bias, eps)], sd2)
+        traj = scores([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
         for d in dets:
             vals[d].append(max_score(traj, d))
     return {d: sorted(v)[int(0.96 * len(v))] for d, v in vals.items()}
@@ -84,7 +84,7 @@ def main():
             fires = {n: [] for n in DETECTORS}
             uncond = {n: [] for n in DETECTORS}
             for bias, eps, cum in seqs:
-                traj = scores([b + sg * e for b, e in zip(bias, eps)], sd2)
+                traj = scores([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2)
                 for det in DETECTORS:
                     tau = fire(traj, det, hs[(sg, det)])
                     if tau:

@@ -48,7 +48,7 @@ BASES = {"giro": (1.0, 0.10), "estoque": (0.5, 0.10),
 
 def rets_of(base, s, true_alpha, vs, rate):
     rets = []
-    for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs):
+    for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs, strict=True):
         net_onus = onus(a) - si
         if base == "giro":
             r = retention(net_onus, v - rate * g)
@@ -72,14 +72,14 @@ def rets_of(base, s, true_alpha, vs, rate):
 def revenue(base, s, true_alpha, vs, rate):
     rets = rets_of(base, s, true_alpha, vs, rate)
     if base == "giro":
-        vol = sum(w * g * r for (w, g, _), r in zip(TYPES, rets))
+        vol = sum(w * g * r for (w, g, _), r in zip(TYPES, rets, strict=True))
     elif base == "estoque":
-        vol = sum(w * r for (w, _, _), r in zip(TYPES, rets))
+        vol = sum(w * r for (w, _, _), r in zip(TYPES, rets, strict=True))
     elif base == "saida":
         vol = sum(w * a * r for (w, _, _), a, r
-                  in zip(TYPES, true_alpha, rets))
+                  in zip(TYPES, true_alpha, rets, strict=True))
     else:
-        vol = sum(w * (1 - r) for (w, _, _), r in zip(TYPES, rets))
+        vol = sum(w * (1 - r) for (w, _, _), r in zip(TYPES, rets, strict=True))
     return rate * vol, rets
 
 
@@ -91,9 +91,9 @@ def metrics(base, s, true_alpha, vs, rate):
         "taxa_pct": round(rate, 4),
         "receita_pct_estoque": round(rev, 4),
         "giro_retido_pct": round(100 * sum(
-            w * g * r for (w, g, _), r in zip(TYPES, rets)) / giro_tot, 1),
+            w * g * r for (w, g, _), r in zip(TYPES, rets, strict=True)) / giro_tot, 1),
         "ret_necessidade_pct": round(
-            100 * sum(n_ * r for n_, r in zip(need, rets)) / sum(need), 1),
+            100 * sum(n_ * r for n_, r in zip(need, rets, strict=True)) / sum(need), 1),
         "pior_tipo_pct": round(100 * min(rets), 1),
         "retencao_por_tipo_pct": [round(100 * r, 1) for r in rets]}
 

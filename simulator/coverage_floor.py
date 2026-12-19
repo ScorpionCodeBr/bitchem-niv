@@ -59,7 +59,7 @@ def alloc_cov(signal, true_alpha, sig_alpha, c, budget=BUDGET):
 
 def retained_volume(s, true_alpha, vs):
     return sum(w * g * retention(onus(a) - si, v)
-               for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs))
+               for si, (w, g, _), a, v in zip(s, TYPES, true_alpha, vs, strict=True))
 
 
 def tau_for_budget(signal, true_alpha, sig_alpha, c, budget):
@@ -86,7 +86,7 @@ def main():
             m = metrics(s, true_a)
             m["custo_piso_pct_orcamento"] = round(100 * floor_cost / BUDGET, 1)
             m["cobertura_realizada_s_sobre_onus_verdadeiro"] = [
-                round(si / onus(a), 3) for si, a in zip(s, true_a)]
+                round(si / onus(a), 3) for si, a in zip(s, true_a, strict=True)]
             entry["pisos_cobertura"][f"c{int(c*100)}"] = m
             print(" c", c, "custo_piso%", m["custo_piso_pct_orcamento"],
                   "giro", m["giro_pos_neg_pct"],

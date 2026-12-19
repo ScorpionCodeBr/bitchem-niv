@@ -69,13 +69,13 @@ def calibrate(calib_iid, sg):
     mx_cont = {d: [] for d in SLOPES}
     trs = []
     for bias, eps, _ in calib_iid:
-        tr = traj([b+sg*e for b, e in zip(bias, eps)], sd2)
+        tr = traj([b+sg*e for b, e in zip(bias, eps, strict=True)], sd2)
         trs.append(tr)
         mx_m.append(max(x[0] for x in tr))
         mx_p.append(max(x[1] for x in tr))
         ag = ages(tr)
         for d, s in SLOPES.items():
-            mx_cont[d].append(max(x[1]-s*a for x, a in zip(tr, ag)))
+            mx_cont[d].append(max(x[1]-s*a for x, a in zip(tr, ag, strict=True)))
     hs = {"h_menos_fa4": quant(mx_m, 0.96),
           "h_mais_iid_fa4": quant(mx_p, 0.96),
           "h_mais_iid_fa2": quant(mx_p, 0.98)}
@@ -140,7 +140,7 @@ def main():
             uncond = {d: [] for d in DETECTORS}
             net = {d: [] for d in DETECTORS}
             for bias, eps, cum in seqs:
-                tr = traj([b+sg*e for b, e in zip(bias, eps)], sd2)
+                tr = traj([b+sg*e for b, e in zip(bias, eps, strict=True)], sd2)
                 for det in DETECTORS:
                     tau = fire(tr, det, hs[sg])
                     if tau:

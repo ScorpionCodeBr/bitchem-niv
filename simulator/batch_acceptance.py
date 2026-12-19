@@ -29,7 +29,7 @@ Modelo declarado (hipotese, nao evidencia; marco zero):
 import json, math
 from pathlib import Path
 from exit_spiral import cost_per_cycle
-from spin_batch import q_eff, wait_cost_pct_per_cycle, Q_TARGET, TOL, RULER_YR
+from spin_batch import q_eff, wait_cost_pct_per_cycle, TOL, RULER_YR
 
 OUT = Path(__file__).resolve().parents[1] / "state" / "simulator_state" / "batch_acceptance_2026-12-14.json"
 SHARE_HIGH = 0.30

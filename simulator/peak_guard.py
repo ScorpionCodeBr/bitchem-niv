@@ -34,7 +34,7 @@ import random
 import statistics
 from pathlib import Path
 
-from auction_heterogeneity import BUDGET, TYPES, V_NEG, V_POS
+from auction_heterogeneity import BUDGET, V_NEG, V_POS
 from concentration_composite import WORLDS, composite
 from coverage_floor import alloc_cov
 from level_guard import (B_GRID, B_REF, HONEST, K_OBS, PROBE_FRACS,

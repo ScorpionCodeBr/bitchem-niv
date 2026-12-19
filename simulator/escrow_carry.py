@@ -29,7 +29,7 @@ de sNIV (regua estavel 3,3-3,8%) se o carrego sair do rendimento.
 import json
 from pathlib import Path
 
-from exit_elasticity import exit_demand, internal_curve, SIGMAS
+from exit_elasticity import internal_curve, SIGMAS
 from exit_lag import clearing_at, LAM, POOL_MULT, TAU_DAYS, CR_POST
 from niv_c_auction import clients, SHRINK
 from residual_put_discount import put_discount

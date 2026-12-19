@@ -44,7 +44,7 @@ import json, math
 from pathlib import Path
 from statistics import NormalDist
 
-from alfa_demand import premium_star, target_shares
+from alfa_demand import premium_star
 from escrow_offer import DEMAND, NET_SPREAD, pi_star
 from frontier_triangle import bs_put
 from nanocosm import PERSONALITIES

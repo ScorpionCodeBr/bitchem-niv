@@ -92,7 +92,7 @@ def main():
                     "cusum_lam090": {"lam": 0.90},
                     "cusum_restart12": {"restart": 12}}
         for name, kw in variants.items():
-            maxs = sorted(cusum_max([b + sg * e for b, e in zip(bias, eps)], sd2, **kw)
+            maxs = sorted(cusum_max([b + sg * e for b, e in zip(bias, eps, strict=True)], sd2, **kw)
                           for bias, eps, _ in calib)
             hs[(sg, name)] = maxs[int(0.96 * TRIALS)]
     arms = {"honesto_iid": (0.0, 0.0), "regime_a05": (0.0, 0.5),
@@ -112,7 +112,7 @@ def main():
             fires = {n: [] for n in DETECTORS}
             uncond = {n: [] for n in DETECTORS}
             for bias, eps, cum in seqs:
-                obs = [b + sg * e for b, e in zip(bias, eps)]
+                obs = [b + sg * e for b, e in zip(bias, eps, strict=True)]
                 for det in DETECTORS:
                     tau = fire(det, obs, sd2, hmap)
                     if tau:
