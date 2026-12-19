@@ -25,7 +25,7 @@ import json
 from pathlib import Path
 import numpy as np
 from alarm_epoch import EPOCH
-from alarm_combined import panel_events, residuals, M, HP, SG, A, NPAN
+from alarm_combined import panel_events, residuals, M, HP, SG, A
 from alarm_common_shock import telegraph, units
 from scipy.special import ndtri
 
