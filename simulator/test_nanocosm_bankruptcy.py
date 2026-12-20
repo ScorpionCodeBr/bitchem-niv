@@ -142,7 +142,7 @@ def test_residuo_positivo_integral_ao_reserve_pool_com_conservacao():
     total_depois = (sum(c["wealth"] for c in depois["clients"])
                     + depois["reserve_pool"])
     ganhos = sum(d["pnl"] - a["pnl"]
-                 for a, d in zip(clientes, depois["clients"]))
+                 for a, d in zip(clientes, depois["clients"], strict=True))
     assert abs((total_depois - total_antes) - ganhos) < 1e-12
 
 
@@ -235,7 +235,7 @@ def test_falencia_nao_contamina_outros_alem_do_mercado():
 
     # Rodada da morte: retorno de mercado e sorteios identicos para
     # os outros (a falencia so zera a vitima, depois do ganho dela).
-    for ca, cb in zip(a1["clients"][1:], b1["clients"][1:]):
+    for ca, cb in zip(a1["clients"][1:], b1["clients"][1:], strict=True):
         assert ca["wealth"] == cb["wealth"]
         assert ca["w"] == cb["w"]
         assert ca["pnl"] == cb["pnl"]
@@ -245,7 +245,7 @@ def test_falencia_nao_contamina_outros_alem_do_mercado():
     # sem a vitima), mas o efeito no wealth dos outros e pequeno
     # frente ao retorno de mercado de -10% da rodada.
     assert a1["premium"] != b1["premium"]  # canal do premium e real
-    for ca, cb in zip(a2["clients"][1:], b2["clients"][1:]):
+    for ca, cb in zip(a2["clients"][1:], b2["clients"][1:], strict=True):
         assert abs(ca["wealth"] / cb["wealth"] - 1) < 2e-3
 
 

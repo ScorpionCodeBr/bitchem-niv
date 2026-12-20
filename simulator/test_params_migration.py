@@ -295,7 +295,7 @@ def test_snapshot_dourado_um_passo_advance_estado_temporario():
                   "bNIV": 0.004891493207955062}),
             ]
             for c, (kind, wealth, pnl, bankrupt, w) in zip(
-                    s["clients"], esperado_a):
+                    s["clients"], esperado_a, strict=True):
                 assert c["kind"] == kind
                 assert c["wealth"] == wealth, kind
                 assert c["pnl"] == pnl, kind
