@@ -70,7 +70,7 @@ def test_mediana_honesta_dos_reports():
     # Reports declarados 1..21 embaralhados: mediana simples = 11.
     valores = [21, 1, 20, 2, 19, 3, 18, 4, 17, 5, 16,
                6, 15, 7, 14, 8, 13, 9, 12, 10, 11]
-    for op_id, r in zip(ids, valores):
+    for op_id, r in zip(ids, valores, strict=True):
         panel.report_price(op_id, r)
     assert panel.median_r() == Decimal(11)
     # Report novo substitui o antigo do mesmo operador.
