@@ -15,7 +15,15 @@ Bitcoin cujas diferenças criam funções monetárias novas.
 > deriva de longo prazo e adoção no mundo real não foram provadas. Isso
 > será julgado pela observação pós-v1.0 com dados reais de mercado, com
 > leituras pré-registradas em **2026-12-23** e **2027-01-12**; se
-> falhar, o desenho reabre. Nada aqui é contrato, mainnet ou dinheiro
+> falhar, o desenho reabre. A leitura de 10 dias foi pontuada em
+> 2026-12-24 como **PASSOU COM RESSALVA**: índice NIV −0,61% desde a
+> gênese, zero bad debt, razão de absorção da VOL 18,569 desde a
+> rodada 198 — com atraso declarado de 26,7 horas (a primeira rodada
+> após o vencimento foi a 278, porque o loop de observação estava
+> pausado) e ressalva de caminho calmo do BTC (|ΔBTC| < 5% não testa
+> a cascata de liquidação). Relatório pontuado completo:
+> `docs/pt-BR/leitura-forward-10d-2026-12-23.md`. A leitura de 30
+> dias, em **2027-01-12**, continua pendente. Nada aqui é contrato, mainnet ou dinheiro
 > real, e nada aqui é recomendação de investimento.
 
 English: [README.md](README.md)

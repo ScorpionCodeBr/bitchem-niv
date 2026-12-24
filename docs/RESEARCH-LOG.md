@@ -93,6 +93,29 @@ as proof. What *is* public evidence is:
   applies them mechanically, refuses to score before the deadline, scores
   the first round at or after it (never the most favourable one), and
   labels any rehearsal as a rehearsal.
+- **2026-12-24 — the 10-day reading, scored late and declared late.**
+  The observation loop was paused after round 277 (2026-12-19
+  01:22 UTC), so no round existed at or after the 2026-12-23 09:10 UTC
+  deadline; a scoring attempt on 2026-12-23 correctly refused (exit
+  code 2, nothing scored). The loop resumed on 2026-12-24: one advance
+  at the real BTC price (48,237.88 USDT, Binance via Finnhub, quote
+  2026-12-24 11:49:15 UTC) produced round 278 at 11:53 UTC, and the
+  scorer scored that first round after the deadline — never a more
+  favourable one, and the past was not reconstructed. Verdict:
+  **PASSOU COM RESSALVA**. Index component PASSOU (NIV 0.9939, −0.61%
+  since genesis, inside the ±2.9% band); bad debt PASSOU (zero);
+  VOL absorption PASSOU since the declared series start at round 198
+  (VOL +14.40% vs NIV +0.78% in the stretch, ratio 18.569 — absorption
+  since genesis remains unmeasurable). Reservations: 26.7-hour delay
+  (> 24 h caps the verdict at PASSOU COM RESSALVA) and a calm BTC path
+  (BTC −0.02% since genesis does not test the liquidation cascade).
+  Design stretches reported separately: genesis → round 198 (old
+  design) NIV −1.38%, BTC −6.72%; round 198 → scoring (new design)
+  NIV +0.78%, BTC +7.18%. Full report:
+  `pt-BR/leitura-forward-10d-2026-12-23.md` (+ `.json`). This proves
+  only this single path with fictitious clients — not adoption,
+  liquidity, or decade-scale stability. The 30-day reading remains
+  due 2027-01-12 09:10 UTC.
 
 Test, file and round counts inside the historical documents are the
 counts at the moment of writing (the suite appears as 51, 58, 62 and 68

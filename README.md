@@ -13,7 +13,15 @@ currencies whose differences create new monetary functions.
 > stability, long-term drift, and adoption are unproven. Those are
 > judged by post-v1.0 observation against real market data, with
 > pre-registered readings on **2026-12-23** and **2027-01-12**; failure
-> reopens the design. Nothing here is a contract, a mainnet deployment,
+> reopens the design. The 10-day reading was scored on 2026-12-24 as
+> **PASSOU COM RESSALVA** (passed with reservations): NIV index −0.61%
+> since genesis, zero bad debt, VOL absorption ratio 18.569 since
+> round 198 — with a declared 26.7-hour delay (the first round after
+> the deadline was round 278, because the observation loop was paused)
+> and a calm-BTC-path reservation (|ΔBTC| < 5% does not test the
+> liquidation cascade). Full scored report:
+> `docs/pt-BR/leitura-forward-10d-2026-12-23.md`. The 30-day reading
+> on **2027-01-12** remains pending. Nothing here is a contract, a mainnet deployment,
 > or real money, and nothing here is financial advice.
 
 Portuguese: [README.pt-BR.md](README.pt-BR.md)

@@ -1,0 +1,64 @@
+{
+  "ensaio": false,
+  "rotulo": "leitura real de observação pós-v1.0",
+  "horizonte": "10d",
+  "vencimento_utc": "2026-12-23T09:10:00+00:00",
+  "rodada_pontuada": 278,
+  "ts_rodada_utc": "2026-12-24T11:53:28.246659+00:00",
+  "atraso_horas": 26.72,
+  "niv_index": 0.9938612638843403,
+  "btc_usd_termometro": 48237.88,
+  "delta_niv_desde_genese_pct": -0.6139,
+  "delta_btc_desde_genese_pct": -0.021,
+  "vivos": 300,
+  "componentes": {
+    "indice": {
+      "veredito": "PASSOU",
+      "nota": null,
+      "limiares_pct": [
+        2.9,
+        5.0
+      ]
+    },
+    "bad_debt": {
+      "veredito": "PASSOU",
+      "bad_debt_acumulado": 0.0,
+      "reserva_minima_registrada": 0.0,
+      "nao_medidos_neste_motor": [
+        "resíduo de conservação (sem ledger de resgate)",
+        "haircut sênior (sem cofre no nanocosmo)",
+        "rodadas anteriores ao history (2026-12-17)"
+      ]
+    },
+    "absorcao_vol": {
+      "veredito": "PASSOU",
+      "mensuravel": true,
+      "desde_rodada": 198,
+      "desde_ts_utc": "2026-12-17T09:40:56.009473+00:00",
+      "delta_vol_pct": 14.3976,
+      "delta_niv_no_trecho_pct": 0.7754,
+      "nota": "absorção só desde o início declarado da série; desde a gênese é não mensurável",
+      "razao": 18.569
+    }
+  },
+  "trechos_de_desenho": {
+    "desenho_antigo_genese_ate_rodada": {
+      "rodada": 198,
+      "ts_utc": "2026-12-17T09:40:56.009473+00:00",
+      "delta_niv_pct": -1.3785,
+      "delta_btc_pct": -6.7214
+    },
+    "desenho_novo_da_rodada_ate_vencimento": {
+      "rodada_inicial": 198,
+      "delta_niv_pct": 0.7754,
+      "delta_btc_pct": 7.1833
+    },
+    "nota": "o total gênese->vencimento mistura dois desenhos, declarado; nenhum trecho sozinho tem o horizonte inteiro"
+  },
+  "ressalvas": [
+    "atraso: primeira rodada 26.7h após o vencimento",
+    "contexto: caminho calmo de BTC (|Δ| < 5%) não testa a cascata de liquidação"
+  ],
+  "veredito": "PASSOU COM RESSALVA",
+  "consequencia_registrada": "REPROVOU reabre o desenho (sem reescrever a régua); PASSOU prova só este caminho único com clientes fictícios — não prova adoção, liquidez nem estabilidade de década. NIV não é produto, adoção 0."
+}
