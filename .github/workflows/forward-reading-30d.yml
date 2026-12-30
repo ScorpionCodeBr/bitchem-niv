@@ -1,0 +1,45 @@
+name: Scheduled 30-Day Pre-Registered Forward Reading (2027-01-12)
+
+on:
+  schedule:
+    # Runs daily at 00:30 UTC; leitura_forward.py deterministically refuses (exit 2) before 2027-01-12
+    # and automatically scores once the pre-registered 30-day window matures.
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  score-30d-reading:
+    name: Evaluate Pre-Registered 30-Day Forward Reading
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run deterministic forward scorer (refuses cleanly before 2027-01-12)
+        run: |
+          set +e
+          python3 simulator/leitura_forward.py 30d > reading_30d_output.txt 2>&1
+          RC=$?
+          set -e
+          cat reading_30d_output.txt
+          if [ "$RC" -eq 2 ]; then
+            echo "INFO: Pre-registered 30-day due date (2027-01-12) not yet reached (deterministic refusal rc=2)."
+            exit 0
+          elif [ "$RC" -eq 0 ]; then
+            echo "SUCCESS: Pre-registered 30-day forward reading scored!"
+            exit 0
+          else
+            echo "ERROR: Unexpected scorer failure (rc=$RC)"
+            exit "$RC"
+          fi
+      - name: Upload 30-day reading output artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitchem-niv-30d-forward-reading
+          path: reading_30d_output.txt
+          retention-days: 30
