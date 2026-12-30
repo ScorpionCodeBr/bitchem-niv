@@ -1,0 +1,21 @@
+name: AI Auto-Improve
+
+on:
+  schedule:
+    - cron: '0 1 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  improve:
+    uses: ScorpionCodeBr/ai-auto-improve-hub/.github/workflows/reusable-ai-improve.yml@main
+    with:
+      setup_cmd: 'python -m pip install --upgrade numpy pytest ruff'
+      lint_cmd: 'ruff check --select E9,F63,F7,F82,F811,F401,B905 .'
+      test_cmd: 'python simulator/run_tests.py'
+      auto_merge: false
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
