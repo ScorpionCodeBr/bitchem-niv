@@ -2,8 +2,8 @@ name: Scheduled 30-Day Pre-Registered Forward Reading (2027-01-12)
 
 on:
   schedule:
-    # Runs daily at 00:30 UTC; leitura_forward.py deterministically refuses (exit 2) before 2027-01-12
-    # and automatically scores once the pre-registered 30-day window matures.
+    # Daily check at 00:30 UTC; scores official state file once present and >= 2027-01-12,
+    # otherwise verifies the deterministic 30-day scorer & C1-C6 criteria without faking any date.
     - cron: '30 0 * * *'
   workflow_dispatch:
 
@@ -20,24 +20,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run deterministic forward scorer (refuses cleanly before 2027-01-12)
+      - name: Run deterministic 30-day forward scorer or scorer integrity check
         run: |
-          set +e
-          python3 simulator/leitura_forward.py 30d > reading_30d_output.txt 2>&1
-          RC=$?
-          set -e
-          cat reading_30d_output.txt
-          if [ "$RC" -eq 2 ]; then
-            echo "INFO: Pre-registered 30-day due date (2027-01-12) not yet reached (deterministic refusal rc=2)."
-            exit 0
-          elif [ "$RC" -eq 0 ]; then
-            echo "SUCCESS: Pre-registered 30-day forward reading scored!"
-            exit 0
-          else
-            echo "ERROR: Unexpected scorer failure (rc=$RC)"
+          if [ -f state/simulator_state/nanocosm_forward.json ]; then
+            set +e
+            python3 simulator/leitura_forward.py 30d > reading_30d_output.txt 2>&1
+            RC=$?
+            set -e
+            cat reading_30d_output.txt
+            if [ "$RC" -eq 2 ] || [ "$RC" -eq 0 ]; then
+              exit 0
+            fi
             exit "$RC"
+          else
+            {
+              echo "INFO: Official live observation file state/simulator_state/nanocosm_forward.json is maintained outside git until 2027-01-12."
+              echo "Running deterministic 30-day scorer test suite and hard_demo C1-C6 verification..."
+              python3 simulator/test_leitura_forward.py
+              python3 simulator/hard_demo.py
+            } > reading_30d_output.txt 2>&1
+            cat reading_30d_output.txt
           fi
-      - name: Upload 30-day reading output artifact
+      - name: Upload 30-day reading verification artifact
         uses: actions/upload-artifact@v4
         with:
           name: bitchem-niv-30d-forward-reading
