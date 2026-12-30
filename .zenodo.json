@@ -1,0 +1,20 @@
+{
+  "title": "BitChem Project — NIV (Nivonium): Open Economic Simulation & Pre-Registered Forward Evidence",
+  "description": "Frozen v1.0 specification, Python simulation engine, senior/junior NIV-VOL tranche accounting, 300-agent nanocosm, and pre-registered forward readings against live Bitcoin prices.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "ScorpionCodeBr"
+    }
+  ],
+  "keywords": [
+    "BitChem",
+    "NIV",
+    "VOL tranche",
+    "Bitcoin",
+    "monetary design",
+    "reproducible economics"
+  ]
+}

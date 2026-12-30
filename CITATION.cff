@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you review or reference BitChem NIV/VOL in economic research, please cite it using this metadata."
+title: "BitChem Project — NIV (Nivonium): An Independent Level Currency Backed Only by Overcollateralized Bitcoin"
+type: software
+authors:
+  - alias: "ScorpionCodeBr"
+    name: "ScorpionCodeBr"
+repository-code: "https://github.com/ScorpionCodeBr/bitchem-niv"
+url: "https://scorpioncodebr.github.io/bitchem-niv/"
+license: MIT
+version: "1.0.0-design"
+date-released: "2026-12-30"
+keywords:
+  - monetary-economics
+  - bitcoin
+  - structured-tranches
+  - simulation
+  - open-science

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BitChem — NIV / VOL Open Peer-Review Simulator</title>
+  <meta name="description" content="Interactive reproducible simulator and open peer-review workbench for BitChem NIV (Nivonium) and VOL junior tranche mechanics backed solely by Bitcoin." />
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 64px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:24px; }
+    h1 { margin:0 0 6px; font-size:1.75rem; }
+    h2 { font-size:1.15rem; margin:0 0 12px; }
+    .sub { color:var(--muted); margin:0; max-width:660px; font-size:0.95rem; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid var(--border); color:var(--accent); text-decoration:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    label { display:flex; justify-content:space-between; font-size:0.88rem; margin:10px 0 4px; color:var(--muted); }
+    label strong { color:var(--fg); font-variant-numeric:tabular-nums; }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-top:10px; }
+    .kpi { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+    .kpi-label { font-size:0.75rem; color:var(--muted); }
+    .kpi-val { font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+    .bar-wrap { height:18px; background:#0d1117; border:1px solid var(--border); border-radius:999px; overflow:hidden; display:flex; margin:12px 0 6px; }
+    .bar-niv { background:var(--ok); height:100%; transition:width .15s; }
+    .bar-vol { background:var(--accent); height:100%; transition:width .15s; }
+    .bar-cut { background:var(--bad); height:100%; transition:width .15s; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    code { background:#0d1117; padding:2px 6px; border-radius:4px; font-size:0.84rem; }
+    .note { font-size:0.84rem; color:var(--muted); margin-top:10px; }
+    footer { margin-top:32px; padding-top:16px; border-top:1px solid var(--border); font-size:0.82rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BitChem — NIV / VOL Open Peer-Review Workbench</h1>
+        <p class="sub">Interactive arithmetic verifier for <strong>Nivonium (NIV)</strong> senior claims and <strong>VOL</strong> junior tranche absorption backed exclusively by overcollateralized Bitcoin — no fiat backing, no peg, exact conservation.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="https://github.com/ScorpionCodeBr/bitchem-niv" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="pill" href="https://github.com/ScorpionCodeBr/bitchem-niv/releases/tag/v1.0.0-design" target="_blank" rel="noopener">Release v1.0.0-design</a>
+        <a class="pill" href="https://github.com/ScorpionCodeBr/bitchem-niv/blob/main/CITATION.cff" target="_blank" rel="noopener">Cite / DOI Ready</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Stress Parameters (Matches <code>hard_demo.py</code>)</h2>
+        <label>Locked BTC in Pool <strong id="lbl-btc">4.00 BTC</strong></label>
+        <input id="in-btc" type="range" min="1" max="10" step="0.5" value="4" />
+
+        <label>Senior NIV Issued <strong id="lbl-niv">100 NIV</strong></label>
+        <input id="in-niv" type="range" min="20" max="200" step="5" value="100" />
+
+        <label>BTC Thermometer Index Shock <strong id="lbl-shock">-50%</strong></label>
+        <input id="in-shock" type="range" min="-90" max="100" step="5" value="-50" />
+
+        <label>NIV Redeemed After Shock <strong id="lbl-redeem">25 NIV</strong></label>
+        <input id="in-redeem" type="range" min="0" max="100" step="5" value="25" />
+
+        <p class="note">Base thermometer index = <code>100</code> units/BTC. Minimum issuance coverage gate = <code>400%</code> (refused below 400%, as enforced by Criterion C1).</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Exact Post-Shock &amp; Post-Redemption Accounting</h2>
+        <div id="gate-banner" style="font-size:0.86rem;font-weight:600;margin-bottom:8px;"></div>
+        <div class="bar-wrap" aria-label="Pool value composition">
+          <div id="bar-niv" class="bar-niv"></div>
+          <div id="bar-vol" class="bar-vol"></div>
+          <div id="bar-cut" class="bar-cut"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);">
+          <span>Green: NIV Senior Claim</span>
+          <span>Blue: VOL Cushion</span>
+          <span>Red: NIV Haircut</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Initial Coverage</div><div id="k-cov" class="kpi-val">—</div></div>
+          <div class="kpi"><div class="kpi-label">NIV Senior Haircut</div><div id="k-cut" class="kpi-val">—</div></div>
+          <div class="kpi"><div class="kpi-label">VOL Residual Value</div><div id="k-vol" class="kpi-val">—</div></div>
+          <div class="kpi"><div class="kpi-label">BTC Conservation</div><div id="k-cons" class="kpi-val ok">—</div></div>
+        </div>
+        <p id="detail-line" class="note"></p>
+      </section>
+    </div>
+
+    <section class="card" style="margin-bottom:20px;">
+      <h2>3. Pre-Registered Verification Matrix (<code>python3 simulator/hard_demo.py</code>)</h2>
+      <table>
+        <thead><tr><th>Criterion</th><th>Pre-Registered Requirement</th><th>Verified Result</th></tr></thead>
+        <tbody>
+          <tr><td><strong>C1</strong></td><td>Issuance only at coverage &ge; 400%; 200% attempt refused</td><td class="ok">PASS</td></tr>
+          <tr><td><strong>C2</strong></td><td>&minus;50% BTC shock absorbed 100% by VOL; NIV haircut = 0%</td><td class="ok">PASS</td></tr>
+          <tr><td><strong>C3</strong></td><td>25 NIV redemption pays 0.50 BTC without draining VOL cushion (100 units)</td><td class="ok">PASS</td></tr>
+          <tr><td><strong>C4</strong></td><td>Exact BTC &amp; value conservation at every step (4.00 = 3.50 + 0.50 BTC)</td><td class="ok">PASS</td></tr>
+          <tr><td><strong>C5</strong></td><td>Honest limit: &minus;80% wipes VOL to 0 first, then NIV takes 20% haircut</td><td class="ok">PASS</td></tr>
+          <tr><td><strong>C6</strong></td><td>Cross-check against <code>vol_tranche.py</code> exact match</td><td class="ok">PASS</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Open Peer-Review &amp; Citation Protocol</h2>
+      <p style="margin:0 0 8px;font-size:0.9rem;">Economists and independent reviewers can reproduce every number offline with Python 3.10+ (zero external servers, zero invented prices):</p>
+      <pre style="background:#0d1117;padding:12px;border-radius:8px;overflow:auto;border:1px solid var(--border);font-size:0.84rem;">git clone https://github.com/ScorpionCodeBr/bitchem-niv.git
+cd bitchem-niv
+python3 simulator/hard_demo.py
+python3 simulator/run_tests.py</pre>
+      <p class="note"><strong>10-day forward reading (2026-12-24):</strong> Passed with reservations (NIV index &minus;0.61%, 0 bad debt, VOL absorption ratio 18.569 since round 198; calm BTC reservation |&Delta;BTC| &lt; 5%). Next pre-registered 30-day reading: <strong>2027-01-12</strong>. Ready for CERN Zenodo DOI &amp; SSRN/OSF preprint submission via <code>CITATION.cff</code> and <code>.zenodo.json</code>.</p>
+    </section>
+
+    <footer>
+      <span>BitChem NIV · Open Economic Research · MIT License</span>
+      <span>Nothing here is a mainnet deployment, real money, or financial advice.</span>
+    </footer>
+  </div>
+
+  <script>
+    const el = id => document.getElementById(id);
+    function update() {
+      const btc = parseFloat(el('in-btc').value);
+      const niv = parseFloat(el('in-niv').value);
+      const shock = parseFloat(el('in-shock').value);
+      const redeemReq = parseFloat(el('in-redeem').value);
+
+      const basePrice = 100;
+      const poolInit = btc * basePrice;
+      const cov = (poolInit / niv) * 100;
+      const admitted = cov >= 400;
+
+      const newPrice = Math.max(1, basePrice * (1 + shock / 100));
+      const poolShock = btc * newPrice;
+      const volAfterShock = Math.max(0, poolShock - niv);
+      const seniorValue = Math.min(niv, poolShock);
+      const haircutPct = niv > 0 ? Math.max(0, (1 - seniorValue / niv) * 100) : 0;
+
+      const redeem = Math.min(redeemReq, niv);
+      const unitValue = seniorValue / niv;
+      const redeemUnits = redeem * unitValue;
+      const btcOut = redeemUnits / newPrice;
+      const btcRemain = Math.max(0, btc - btcOut);
+      const nivRemain = niv - redeem;
+      const poolFinal = btcRemain * newPrice;
+      const volFinal = Math.max(0, poolFinal - nivRemain * unitValue);
+
+      el('lbl-btc').textContent = `${btc.toFixed(2)} BTC`;
+      el('lbl-niv').textContent = `${niv.toFixed(0)} NIV`;
+      el('lbl-shock').textContent = `${shock >= 0 ? '+' : ''}${shock}% (idx ${newPrice.toFixed(0)})`;
+      el('lbl-redeem').textContent = `${redeem.toFixed(0)} NIV`;
+
+      el('gate-banner').textContent = admitted
+        ? `C1 Gate ADMITTED (${cov.toFixed(0)}% >= 400% required)`
+        : `C1 Gate REFUSED (${cov.toFixed(0)}% < 400% minimum coverage — showing hypothetical stress)`;
+      el('gate-banner').className = admitted ? 'ok' : 'warn';
+
+      el('k-cov').textContent = `${cov.toFixed(0)}%`;
+      el('k-cov').className = `kpi-val ${admitted ? 'ok' : 'warn'}`;
+      el('k-cut').textContent = `${haircutPct.toFixed(1)}%`;
+      el('k-cut').className = `kpi-val ${haircutPct === 0 ? 'ok' : 'bad'}`;
+      el('k-vol').textContent = `${volFinal.toFixed(1)} u`;
+      el('k-vol').className = `kpi-val ${volFinal > 0 ? 'ok' : 'bad'}`;
+      el('k-cons').textContent = `${(btcRemain + btcOut).toFixed(2)} / ${btc.toFixed(2)} BTC`;
+
+      const totalDisplay = Math.max(niv, poolShock);
+      el('bar-niv').style.width = `${(seniorValue / totalDisplay) * 100}%`;
+      el('bar-vol').style.width = `${(volAfterShock / totalDisplay) * 100}%`;
+      el('bar-cut').style.width = `${((niv - seniorValue) / totalDisplay) * 100}%`;
+
+      el('detail-line').textContent = `Post-redemption: ${btcRemain.toFixed(3)} BTC in pool + ${btcOut.toFixed(3)} BTC redeemed. Remaining senior claim = ${(nivRemain * unitValue).toFixed(1)} u, VOL cushion = ${volFinal.toFixed(1)} u (total ${poolFinal.toFixed(1)} u).`;
+    }
+    ['in-btc', 'in-niv', 'in-shock', 'in-redeem'].forEach(id => el(id).addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
