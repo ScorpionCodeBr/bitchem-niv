@@ -1,0 +1,48 @@
+{
+  "ensaio": true,
+  "rotulo": "ENSAIO — estado/data simulados, NÃO é a leitura real",
+  "horizonte": "30d",
+  "vencimento_utc": "2027-01-12T09:10:00+00:00",
+  "rodada_pontuada": 720,
+  "ts_rodada_utc": "2027-01-12T09:15:00+00:00",
+  "atraso_horas": 0.08,
+  "niv_index": 0.9182,
+  "btc_usd_termometro": 30695.0,
+  "delta_niv_desde_genese_pct": -8.18,
+  "delta_btc_desde_genese_pct": -36.3808,
+  "vivos": 300,
+  "componentes": {
+    "indice": {
+      "veredito": "PASSOU COM RESSALVA",
+      "nota": null,
+      "limiares_pct": [
+        5.0,
+        10.0
+      ]
+    },
+    "bad_debt": {
+      "veredito": "PASSOU",
+      "bad_debt_acumulado": 0.0,
+      "reserva_minima_registrada": 0.0,
+      "nao_medidos_neste_motor": [
+        "resíduo de conservação (sem ledger de resgate)",
+        "haircut sênior (sem cofre no nanocosmo)",
+        "rodadas anteriores ao history (2026-12-17)"
+      ]
+    },
+    "absorcao_vol": {
+      "veredito": "PASSOU",
+      "mensuravel": true,
+      "desde_rodada": 198,
+      "desde_ts_utc": "2026-12-17T09:40:56+00:00",
+      "delta_vol_pct": -32.73,
+      "delta_niv_no_trecho_pct": -6.8966,
+      "nota": "absorção só desde o início declarado da série; desde a gênese é não mensurável",
+      "razao": 4.7458
+    }
+  },
+  "trechos_de_desenho": null,
+  "ressalvas": [],
+  "veredito": "PASSOU COM RESSALVA",
+  "consequencia_registrada": "REPROVOU reabre o desenho (sem reescrever a régua); PASSOU prova só este caminho único com clientes fictícios — não prova adoção, liquidez nem estabilidade de década. NIV não é produto, adoção 0."
+}

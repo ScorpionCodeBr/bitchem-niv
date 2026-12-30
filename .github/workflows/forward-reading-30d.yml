@@ -33,10 +33,13 @@ jobs:
             fi
             exit "$RC"
           else
+            python3 -m pip install -q numpy
             {
               echo "INFO: Official live observation file state/simulator_state/nanocosm_forward.json is maintained outside git until 2027-01-12."
-              echo "Running deterministic 30-day scorer test suite and hard_demo C1-C6 verification..."
+              echo "Running deterministic 30-day scorer tests, emulated forward suite, 144-window real-BTC 30d backtest, and C1-C6..."
               python3 simulator/test_leitura_forward.py
+              python3 simulator/test_forward_emulado.py
+              python3 simulator/real_data_backtest.py
               python3 simulator/hard_demo.py
             } > reading_30d_output.txt 2>&1
             cat reading_30d_output.txt
